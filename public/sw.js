@@ -255,7 +255,7 @@ self.addEventListener('push', (event) => {
     ? [{ action: 'snooze', title: '⏱ Snooze 5m' }]
     : [
         { action: 'dismiss', title: '✓ Dismiss' },
-        { action: 'snooze',  title: '⏱ Snooze 5m' },
+
       ];
 
   // Resolve the correct sound URL — WAV sounds need .wav extension, MP3 sounds need .mp3.
@@ -623,7 +623,7 @@ function scheduleAlarmTimer(alarm_id, fire_at, payload) {
     // Tell all active clients (including the Android WebView bridge) to:
     //   1. Play the alarm sound (MARS_PLAY_SOUND)
     //   2. Show the in-page overlay immediately (MARS_SHOW_ALARM_OVERLAY)
-    //      so the user sees the dismiss/snooze UI without tapping the notification.
+    //      so the user sees the dismiss UI without tapping the notification.
     // This is the only reliable path when the screen is off on Android —
     // the Web Audio API is blocked when the page is hidden.
     const allClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -642,7 +642,6 @@ function scheduleAlarmTimer(alarm_id, fire_at, payload) {
         label:   payload.label || payload.title || 'MARS Alarm',
         time:    payload.time  || '',
         sound:   alarmSound,
-        snooze_minutes: payload.snoozeMinutes || payload.snooze_minutes || 5,
       });
     });
     // Read auto-dismiss settings from the alarm payload
@@ -665,7 +664,6 @@ function scheduleAlarmTimer(alarm_id, fire_at, payload) {
       renotify: true,
       actions: [
         { action: 'dismiss', title: '\u2713 Dismiss' },
-        { action: 'snooze', title: '\u23f1 Snooze 5m' },
       ],
     });
     console.log(`[MARS SW] Alarm ${alarm_id} fired! autoDismiss=${autoDismiss} after=${dismissAfter}s`);
