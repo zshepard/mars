@@ -411,16 +411,7 @@
   gap: 10px;
   justify-content: center;
   flex-wrap: wrap;
-}
-.btn-snooze {
-  background: rgba(240,200,96,0.12);
-  border-color: rgba(240,200,96,0.3);
-  color: var(--amber);
-}
-.btn-snooze:hover {
-  background: rgba(240,200,96,0.22);
-  border-color: rgba(240,200,96,0.5);
-  color: var(--amber);
+
 }
 .btn-dismiss {
   background: var(--green);
