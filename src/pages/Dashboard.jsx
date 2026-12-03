@@ -1,9 +1,9 @@
 // src/pages/Dashboard.jsx  (My Day)
 // Presents upcoming alarms, scheduled links, and routines in Settings-style rows.
 // Clicking an item ACTIVATES it immediately:
-//   alarm   → plays alarm sound + shows dismiss overlay
-//   routine → fires mars:start-routine event → RoutinePlayer overlay
-//   link    → opens URL via marsOpenUrl (new tab / native Linking)
+//   alarm    plays alarm sound + shows dismiss overlay
+//   routine  fires mars:start-routine event  RoutinePlayer overlay
+//   link     opens URL via marsOpenUrl (new tab / native Linking)
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth }           from '../hooks/useAuth';
 import { useAlarms }         from '../hooks/useAlarms';
@@ -25,7 +25,7 @@ function getGreeting() {
   return 'Good night';
 }
 
-// ── Build sorted timeline ─────────────────────────────────────────────────────
+// Build sorted timeline
 function buildTimeline(alarms, routines, links) {
   const now = new Date();
   const items = [];
@@ -67,14 +67,14 @@ function buildTimeline(alarms, routines, links) {
   return items;
 }
 
-// ── Type meta ─────────────────────────────────────────────────────────────────
+// Type meta
 const TYPE_META = {
   alarm:   { icon: 'ti-alarm',      label: 'Alarm'          },
   routine: { icon: 'ti-list-check', label: 'Routine'        },
   link:    { icon: 'ti-link',       label: 'Scheduled Link' },
 };
 
-// ── Alarm fire overlay ────────────────────────────────────────────────────────
+// Alarm fire overlay
 function AlarmOverlay({ alarm, onDismiss }) {
   return (
     <div className="alarm-overlay" onClick={onDismiss}>
@@ -92,7 +92,7 @@ function AlarmOverlay({ alarm, onDismiss }) {
   );
 }
 
-// ── Component ─────────────────────────────────────────────────────────────────
+// Component
 export default function Dashboard() {
   const { user }     = useAuth();
   const { alarms, loading: alarmsLoading }   = useAlarms(user?.uid);
@@ -113,7 +113,7 @@ export default function Dashboard() {
   // Active alarm overlay state
   const [firingAlarm, setFiringAlarm] = useState(null);
 
-  // ── Activate handlers ───────────────────────────────────────────────────────
+  // Activate handlers
 
   const activateAlarm = useCallback((item) => {
     const alarm = item._raw;
@@ -187,7 +187,7 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* ── My Day Section ─────────────────────────────────────────────── */}
+      { My Day Section }
       <div className="settings-group">
         <div className="settings-group-label">MY DAY — tap to activate</div>
 
@@ -262,4 +262,3 @@ export default function Dashboard() {
     </div>
   );
 }
-
