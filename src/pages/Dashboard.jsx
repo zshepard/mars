@@ -83,7 +83,7 @@ function AlarmOverlay({ alarm, onDismiss }) {
         <div className="alarm-overlay-label">{alarm.label || 'Alarm'}</div>
         <div className="alarm-overlay-time">{alarm.time}</div>
         <div className="alarm-overlay-actions">
-          <button className="btn btn-sm"  btn-sm" onClick={onDismiss}>
+         <button className="btn btn-primary btn-sm" onClick={onDismiss}>
             <i className="ti ti-check" /> Dismiss
           </button>
         </div>
