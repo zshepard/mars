@@ -126,10 +126,14 @@ export default function Dashboard() {
   }, []);
 
   const dismissAlarm = useCallback(() => {
-    marsStopSound();
-    // Open URL if alarm has one
-    if (firingAlarm?._raw?.openUrl) marsOpenUrl(firingAlarm._raw.openUrl);
-  }, [firingAlarm]);
+  marsStopSound();
+
+  if (firingAlarm?._raw?.openUrl) {
+    marsOpenUrl(firingAlarm._raw.openUrl);
+  }
+
+  setFiringAlarm(null);
+}, [firingAlarm]);
 
   const activateRoutine = useCallback((item) => {
     window.dispatchEvent(new CustomEvent('mars:start-routine', { detail: item._raw }));
