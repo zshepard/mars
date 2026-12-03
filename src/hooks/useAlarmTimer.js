@@ -1,14 +1,14 @@
 // src/hooks/useAlarmTimer.js
-// ─────────────────────────────────────────────────────────────────────────────
-//  Client-side alarm timer — uses setInterval (same pattern as the scheduled
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+//  Client-side alarm timer â€” uses setInterval (same pattern as the scheduled
 //  redirect snippet) to check every second and fire alarms when the time hits.
 //  Works even when browser notification permission is denied.
-// ─────────────────────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { msUntilNextFire as msUntilNextFireUtil, formatCountdown } from '../utils/timeUtils';
 
 // Opens a URL safely in both browser and Android WebView contexts.
-// window.open() is silently blocked inside WebViews — use the native bridge instead.
+// window.open() is silently blocked inside WebViews â€” use the native bridge instead.
 function openExternalUrl(url) {
   if (!url) return;
   if (window.ReactNativeWebView) {
@@ -30,7 +30,7 @@ function soundExt(soundId) {
 }
 
 // Returns true if the URL attached to this alarm should open on this device.
-// The alarm SOUND always fires on every device — only the URL is device-targeted.
+// The alarm SOUND always fires on every device â€” only the URL is device-targeted.
 // Uses linkDevice (new field) with fallback to openDevice (legacy field).
 function shouldOpenUrlOnThisDevice(alarm) {
   const target = alarm.linkDevice || alarm.openDevice || 'all';
@@ -43,7 +43,7 @@ function shouldOpenUrlOnThisDevice(alarm) {
 }
 
 // Returns true if the alarm should fire right now.
-// NOTE: the alarm SOUND always fires on every device — device targeting
+// NOTE: the alarm SOUND always fires on every device â€” device targeting
 // only controls where the URL opens, not whether the alarm sounds.
 function shouldFireNow(alarm) {
   if (!alarm.enabled) return false;
@@ -62,7 +62,7 @@ function msUntilNextFire(alarm) {
   return msUntilNextFireUtil(alarm.time, alarm.days || []);
 }
 
-// Optional `onAlarmFired(alarmId)` callback — called on dismiss or snooze so the
+// Optional `onAlarmFired(alarmId)` callback â€” called on dismiss or snooze so the
 // caller (e.g. Alarms page) can write lastFiredAt to Firestore, which prevents
 // the missed-alarm check from re-triggering for an alarm that already fired.
 export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
@@ -71,10 +71,10 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
   const [countdowns, setCountdowns]   = useState({});
   const audioRef          = useRef(null);
   const firedRef          = useRef(new Set());
-  // Stable ref for the auto-dismiss timeout — survives re-renders
+  // Stable ref for the auto-dismiss timeout â€” survives re-renders
   const autoDismissTimer  = useRef(null);
 
-  // ── Clear the auto-dismiss timer (called on manual dismiss / snooze) ──
+  // â”€â”€ Clear the auto-dismiss timer (called on manual dismiss / snooze) â”€â”€
   const clearAutoDismiss = useCallback(() => {
     if (autoDismissTimer.current !== null) {
       clearTimeout(autoDismissTimer.current);
@@ -82,7 +82,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     }
   }, []);
 
-  // ── Stop audio helper ─────────────────────────────────────────────
+  // â”€â”€ Stop audio helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const stopAudio = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -97,7 +97,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     }
   }, []);
 
-  // ── Dismiss ────────────────────────────────────────────────────────
+  // â”€â”€ Dismiss â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const dismissAlarm = useCallback((alarm) => {
     clearAutoDismiss();
     stopAudio();
@@ -116,7 +116,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     }
   }, [clearAutoDismiss, stopAudio, onAlarmFired]);
 
-  // ── Fire ───────────────────────────────────────────────────────────
+  // â”€â”€ Fire â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const fireAlarmFn = useCallback((alarm) => {
     // Clear any lingering auto-dismiss from a previous fire
     clearAutoDismiss();
@@ -161,7 +161,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     audio.play().catch(() => {});
     audioRef.current = audio;
 
-    // ── Auto-dismiss: schedule a real timeout stored in a stable ref ──
+    // â”€â”€ Auto-dismiss: schedule a real timeout stored in a stable ref â”€â”€
     if (alarm.autoDismiss && alarm.dismissAfter > 0) {
       const delayMs = alarm.dismissAfter * 1000;
       // Store the alarm snapshot so the timeout always dismisses the right alarm
@@ -183,7 +183,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
             }
             return null; // clear the firing alarm
           }
-          return current; // another alarm fired in the meantime — leave it
+          return current; // another alarm fired in the meantime â€” leave it
         });
       }, delayMs);
     }
@@ -212,7 +212,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     }
   }, [clearAutoDismiss, dismissAlarm]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Main interval: every second ────────────────────────────────────
+  // â”€â”€ Main interval: every second â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   useEffect(() => {
     const interval = setInterval(() => {
       const now = new Date();
@@ -247,11 +247,11 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     return () => clearAutoDismiss();
   }, [clearAutoDismiss]);
 
-  // ── SW message listener: show overlay when SW fires alarm in background ──
+  // â”€â”€ SW message listener: show overlay when SW fires alarm in background â”€â”€
   // The SW timer fires precisely via setTimeout even when the tab is hidden.
   // When it fires, it sends MARS_SHOW_ALARM_OVERLAY to all clients. We listen
   // here and immediately show the in-page overlay + play sound, so the user
-  // sees the alarm UI as soon as they look at the screen — without needing
+  // sees the alarm UI as soon as they look at the screen â€” without needing
   // to tap the notification.
   useEffect(() => {
     const alarmsRef = { current: alarms };
@@ -260,7 +260,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     const onSwMessage = (event) => {
       const { type, alarm_id } = event.data || {};
 
-      // SW auto-dismissed the alarm (screen was off / tab hidden) — dismiss
+      // SW auto-dismissed the alarm (screen was off / tab hidden) â€” dismiss
       // the in-page overlay and open the URL if configured.
       if (type === 'MARS_AUTO_DISMISSED' && alarm_id) {
         setFiringAlarm((current) => {
@@ -307,9 +307,9 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     navigator.serviceWorker?.addEventListener('message', onSwMessage);
     return () => navigator.serviceWorker?.removeEventListener('message', onSwMessage);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [alarms, fireAlarmFn]); // onAlarmFired intentionally excluded — it's called inside fireAlarmFn which is already a dep
+  }, [alarms, fireAlarmFn]); // onAlarmFired intentionally excluded â€” it's called inside fireAlarmFn which is already a dep
 
-  // ── Visibility change: when user brings the app back into view ────
+  // â”€â”€ Visibility change: when user brings the app back into view â”€â”€â”€â”€
   // If a SW notification fired while the page was hidden and the user taps
   // the notification to open the app, close the notification and show the
   // in-page overlay so they can dismiss/snooze from the UI.
