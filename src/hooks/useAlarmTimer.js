@@ -1,9 +1,7 @@
 // src/hooks/useAlarmTimer.js
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 //  Client-side alarm timer â€” uses setInterval (same pattern as the scheduled
 //  redirect snippet) to check every second and fire alarms when the time hits.
 //  Works even when browser notification permission is denied.
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { msUntilNextFire as msUntilNextFireUtil, formatCountdown } from '../utils/timeUtils';
 
@@ -74,7 +72,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
   // Stable ref for the auto-dismiss timeout â€” survives re-renders
   const autoDismissTimer  = useRef(null);
 
-  // â”€â”€ Clear the auto-dismiss timer (called on manual dismiss / snooze) â”€â”€
+  // â”€â”€ Clear the auto-dismiss timer (called on manual dismiss)
   const clearAutoDismiss = useCallback(() => {
     if (autoDismissTimer.current !== null) {
       clearTimeout(autoDismissTimer.current);
@@ -82,7 +80,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     }
   }, []);
 
-  // â”€â”€ Stop audio helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Stop audio helper 
   const stopAudio = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -97,7 +95,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     }
   }, []);
 
-  // â”€â”€ Dismiss â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Dismiss 
   const dismissAlarm = useCallback((alarm) => {
     clearAutoDismiss();
     stopAudio();
@@ -116,7 +114,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     }
   }, [clearAutoDismiss, stopAudio, onAlarmFired]);
 
-  // â”€â”€ Fire â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Fire
   const fireAlarmFn = useCallback((alarm) => {
     // Clear any lingering auto-dismiss from a previous fire
     clearAutoDismiss();
@@ -161,7 +159,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     audio.play().catch(() => {});
     audioRef.current = audio;
 
-    // â”€â”€ Auto-dismiss: schedule a real timeout stored in a stable ref â”€â”€
+    // Auto-dismiss: schedule a real timeout stored in a stable ref 
     if (alarm.autoDismiss && alarm.dismissAfter > 0) {
       const delayMs = alarm.dismissAfter * 1000;
       // Store the alarm snapshot so the timeout always dismisses the right alarm
@@ -183,7 +181,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
             }
             return null; // clear the firing alarm
           }
-          return current; // another alarm fired in the meantime â€” leave it
+          return current; // another alarm fired in the meantime leave it
         });
       }, delayMs);
     }
@@ -212,7 +210,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     }
   }, [clearAutoDismiss, dismissAlarm]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // â”€â”€ Main interval: every second â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Main interval: every second
   useEffect(() => {
     const interval = setInterval(() => {
       const now = new Date();
@@ -247,7 +245,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     return () => clearAutoDismiss();
   }, [clearAutoDismiss]);
 
-  // â”€â”€ SW message listener: show overlay when SW fires alarm in background â”€â”€
+  // SW message listener: show overlay when SW fires alarm in background
   // The SW timer fires precisely via setTimeout even when the tab is hidden.
   // When it fires, it sends MARS_SHOW_ALARM_OVERLAY to all clients. We listen
   // here and immediately show the in-page overlay + play sound, so the user
@@ -260,7 +258,7 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     const onSwMessage = (event) => {
       const { type, alarm_id } = event.data || {};
 
-      // SW auto-dismissed the alarm (screen was off / tab hidden) â€” dismiss
+      // SW auto-dismissed the alarm (screen was off / tab hidden) dismiss
       // the in-page overlay and open the URL if configured.
       if (type === 'MARS_AUTO_DISMISSED' && alarm_id) {
         setFiringAlarm((current) => {
@@ -307,9 +305,9 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     navigator.serviceWorker?.addEventListener('message', onSwMessage);
     return () => navigator.serviceWorker?.removeEventListener('message', onSwMessage);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [alarms, fireAlarmFn]); // onAlarmFired intentionally excluded â€” it's called inside fireAlarmFn which is already a dep
+  }, [alarms, fireAlarmFn]); // onAlarmFired intentionally excluded it's called inside fireAlarmFn which is already a dep
 
-  // â”€â”€ Visibility change: when user brings the app back into view â”€â”€â”€â”€
+  // Visibility change: when user brings the app back into view
   // If a SW notification fired while the page was hidden and the user taps
   // the notification to open the app, close the notification and show the
   // in-page overlay so they can dismiss/snooze from the UI.
