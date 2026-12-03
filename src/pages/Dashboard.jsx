@@ -171,7 +171,7 @@ export default function Dashboard() {
           <i className="ti ti-alarm-off" />
           <span>
             {missedAlarms.length === 1
-              ? `Missed alarm: ${missedAlarms[0].label || missedAlarms[0].time}`
+             ? `Missed alarm: ${missedAlarms[0].label || missedAlarms[0].time}`
               : `${missedAlarms.length} alarms missed while device was off`}
           </span>
           <button className="missed-dismiss" onClick={() => setMissedAlarms([])}>
@@ -191,7 +191,7 @@ export default function Dashboard() {
         )}
       </div>
 
-      { My Day Section }
+      {/* My Day Section */}
       <div className="settings-group">
         <div className="settings-group-label">MY DAY — tap to activate</div>
 
@@ -228,9 +228,11 @@ export default function Dashboard() {
                 className="settings-row myday-row myday-row--btn"
                 onClick={() => handleItemClick(item)}
                 title={
-                  item.type === 'alarm'   ? `Fire alarm: ${item.label}` :
-                  item.type === 'routine' ? `Start routine: ${item.label}` :
-                  `Open link: ${item.url}`
+                  item.type === 'alarm'
+                    ? `Fire alarm: ${item.label}`
+                    : item.type === 'routine'
+                    ? `Start routine: ${item.label}`
+                    : `Open link: ${item.url}`
                 }
               >
                 <div className="sr-icon-wrap">
@@ -251,7 +253,7 @@ export default function Dashboard() {
                 </div>
                 <div className="sr-right">
                   <span className="myday-countdown-pill">{item.countdown}</span>
-                  <i className={`ti ${
+                  <className={`ti ${
                     item.type === 'alarm'   ? 'ti-player-play' :
                     item.type === 'routine' ? 'ti-player-play' :
                     'ti-external-link'
