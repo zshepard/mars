@@ -4,7 +4,7 @@
 //  - Continuous / single-shot listening via Web Speech API
 //  - Interim results shown in real time
 //  - Fuzzy command matching (Levenshtein distance + keyword overlap)
-//  - Real command execution: navigate, toggle alarms, snooze, open URLs
+//  - Real command execution: navigate, toggle alarms, open URLs
 //  - Confidence score per recognised utterance
 // ─────────────────────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -42,12 +42,7 @@ function stripWakeWord(text) {
     .toLowerCase()
     .replace(/^(hey\s+mars|mars|ok\s+mars|okay\s+mars)[,\s]*/i, '')
     .trim();
-}
 
-// ── Extract time from phrase e.g. "snooze 15 minutes" → 15 ──────────────────
-function extractMinutes(text) {
-  const m = text.match(/(\d+)\s*(min|minute|minutes)?/i);
-  return m ? parseInt(m[1], 10) : 10;
 }
 
 // ── Extract alarm label from "set alarm for 6 30 am" ────────────────────────
@@ -115,19 +110,6 @@ export const COMMAND_DEFS = [
   },
 
   // ── Alarms ──────────────────────────────────────────────────────────────────
-  {
-    id: 'alarm-snooze',
-    label: 'Snooze alarm',
-    category: 'Alarms',
-    keywords: ['snooze'],
-    phrases: ['snooze', 'snooze alarm', 'snooze 10 minutes', 'snooze 5 minutes', 'snooze for 5 minutes'],
-    execute: (text, { snoozeAlarm, firingAlarm }) => {
-      if (!firingAlarm) return { success: false, message: 'No alarm is currently firing' };
-      const mins = extractMinutes(text);
-      snoozeAlarm(firingAlarm, mins);
-      return { success: true, message: `Snoozed for ${mins} minutes` };
-    },
-  },
   {
     id: 'alarm-dismiss',
     label: 'Dismiss alarm',
@@ -500,7 +482,6 @@ export function useVoiceCommand({
   updateAlarm,
   firingAlarm,
   dismissAlarm,
-  snoozeAlarm,
   isOnline = true,
 } = {}) {
   const navigate = useNavigate();
@@ -531,7 +512,6 @@ export function useVoiceCommand({
     updateAlarm,
     firingAlarm,
     dismissAlarm,
-    snoozeAlarm,
     isOnline,
   };
 
@@ -553,7 +533,7 @@ export function useVoiceCommand({
     setResult(res);
     setHistory(h => [{ text, ...res, ts: Date.now() }, ...h].slice(0, 20));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [alarms, routines, updateAlarm, firingAlarm, dismissAlarm, snoozeAlarm, isOnline]);
+  }, [alarms, routines, updateAlarm, firingAlarm, dismissAlarm, isOnline]);
 
   const stop = useCallback(() => {
     continuousRef.current = false;
