@@ -4,7 +4,7 @@
 //   alarm    plays alarm sound + shows dismiss overlay
 //   routine  fires mars:start-routine event  RoutinePlayer overlay
 //   link     opens URL via marsOpenUrl (new tab / native Linking)
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth }           from '../hooks/useAuth';
 import { useAlarms }         from '../hooks/useAlarms';
 import { useRoutines }       from '../hooks/useRoutines';
@@ -252,12 +252,19 @@ export default function Dashboard() {
                   </div>
                 </div>
                 <div className="sr-right">
-                  <span className="myday-countdown-pill">{item.countdown}</span>
-                  <className={`ti ${
-                    item.type === 'alarm'   ? 'ti-player-play' :
-                    item.type === 'routine' ? 'ti-player-play' :
-                    'ti-external-link'
-                  } sr-chevron`} />
+                  <span className="myday-countdown-pill">
+                    {item.countdown}
+                  </span>
+                  
+                  <i
+                      className={`ti ${
+                        item.type === 'alarm'
+                          ? 'ti-player-play'
+                          : item.type === 'routine'
+                          ? 'ti-player-play'
+                          : 'ti-external-link'
+                      } sr-chevron`}
+                    />
                 </div>
               </button>
             );
