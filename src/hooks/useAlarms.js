@@ -106,10 +106,6 @@ export function useAlarms(uid) {
           // User dismissed alarm on native AlarmRingActivity
           handleNativeDismiss(data.id, data.openUrl);
           break;
-
-        case 'MARS_ALARM_SNOOZED':
-          window.dispatchEvent(new CustomEvent('mars:alarm-snoozed', {
-            detail: { alarm_id: data.id, minutes: data.minutes },
           }));
           break;
 
