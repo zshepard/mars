@@ -75,7 +75,7 @@ const TYPE_META = {
 };
 
 // ── Alarm fire overlay ────────────────────────────────────────────────────────
-function AlarmOverlay({ alarm, onDismiss, onSnooze }) {
+function AlarmOverlay({ alarm, onDismiss }) {
   return (
     <div className="alarm-overlay" onClick={onDismiss}>
       <div className="alarm-overlay-card" onClick={e => e.stopPropagation()}>
@@ -83,10 +83,7 @@ function AlarmOverlay({ alarm, onDismiss, onSnooze }) {
         <div className="alarm-overlay-label">{alarm.label || 'Alarm'}</div>
         <div className="alarm-overlay-time">{alarm.time}</div>
         <div className="alarm-overlay-actions">
-          <button className="btn btn-sm" onClick={onSnooze}>
-            <i className="ti ti-clock-snooze" /> Snooze
-          </button>
-          <button className="btn btn-primary btn-sm" onClick={onDismiss}>
+          <button className="btn btn-sm"  btn-sm" onClick={onDismiss}>
             <i className="ti ti-check" /> Dismiss
           </button>
         </div>
@@ -115,7 +112,6 @@ export default function Dashboard() {
 
   // Active alarm overlay state
   const [firingAlarm, setFiringAlarm] = useState(null);
-  const snoozeTimeout = useRef(null);
 
   // ── Activate handlers ───────────────────────────────────────────────────────
 
@@ -131,21 +127,9 @@ export default function Dashboard() {
 
   const dismissAlarm = useCallback(() => {
     marsStopSound();
-    if (snoozeTimeout.current) { clearTimeout(snoozeTimeout.current); snoozeTimeout.current = null; }
     // Open URL if alarm has one
     if (firingAlarm?._raw?.openUrl) marsOpenUrl(firingAlarm._raw.openUrl);
-    setFiringAlarm(null);
   }, [firingAlarm]);
-
-  const snoozeAlarm = useCallback(() => {
-    marsStopSound();
-    const snoozeMins = parseInt(localStorage.getItem('mars-snooze-duration') || '5', 10);
-    setFiringAlarm(null);
-    // Re-fire after snooze duration
-    snoozeTimeout.current = setTimeout(() => {
-      activateAlarm(firingAlarm);
-    }, snoozeMins * 60 * 1000);
-  }, [firingAlarm, activateAlarm]);
 
   const activateRoutine = useCallback((item) => {
     window.dispatchEvent(new CustomEvent('mars:start-routine', { detail: item._raw }));
@@ -161,11 +145,6 @@ export default function Dashboard() {
     if (item.type === 'link')    activateLink(item);
   }, [activateAlarm, activateRoutine, activateLink]);
 
-  // Cleanup snooze timer on unmount
-  useEffect(() => () => {
-    if (snoozeTimeout.current) clearTimeout(snoozeTimeout.current);
-    marsStopSound();
-  }, []);
 
   const timeline = buildTimeline(alarms, routines, links);
   const userName  = user?.displayName?.trim() || localStorage.getItem('mars-guest-display-name') || 'there';
@@ -179,7 +158,6 @@ export default function Dashboard() {
         <AlarmOverlay
           alarm={firingAlarm._raw}
           onDismiss={dismissAlarm}
-          onSnooze={snoozeAlarm}
         />
       )}
 
