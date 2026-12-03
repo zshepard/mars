@@ -116,23 +116,6 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     }
   }, [clearAutoDismiss, stopAudio, onAlarmFired]);
 
-  // ── Snooze (configurable duration from localStorage) ─────────────
-  const snoozeAlarm = useCallback((alarm) => {
-    clearAutoDismiss();
-    stopAudio();
-    setFiringAlarm(null);
-    if (alarm?.id) {
-      try {
-        localStorage.setItem(`mars-alarm-lastfired-${alarm.id}`, new Date().toISOString());
-      } catch {}
-      if (typeof onAlarmFired === 'function') onAlarmFired(alarm.id);
-    }
-    // Read user-configured snooze duration (default 5 min)
-    const snoozeMins = parseInt(localStorage.getItem('mars-snooze-duration') || '5', 10);
-    const snoozeMs = Math.max(1, snoozeMins) * 60 * 1000;
-    setTimeout(() => fireAlarmFn(alarm), snoozeMs); // eslint-disable-line no-use-before-define
-  }, [clearAutoDismiss, stopAudio, onAlarmFired]); // eslint-disable-line react-hooks/exhaustive-deps
-
   // ── Fire ───────────────────────────────────────────────────────────
   const fireAlarmFn = useCallback((alarm) => {
     // Clear any lingering auto-dismiss from a previous fire
@@ -211,7 +194,6 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     if (document.visibilityState === 'hidden') {
       if ('Notification' in window && Notification.permission === 'granted') {
         navigator.serviceWorker?.ready.then((reg) => {
-          const snoozeMins = parseInt(localStorage.getItem('mars-snooze-duration') || '5', 10);
           reg.showNotification(alarm.label || 'MARS Alarm', {
             body: alarm.openUrl ? `Tap to open: ${alarm.openUrl}` : 'Time to start your routine.',
             icon: '/icons/icon-192.png',
@@ -223,7 +205,6 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
             data: { alarm_id: alarm.id, ...alarm },
             actions: [
               { action: 'dismiss', title: '\u2713 Dismiss' },
-              { action: 'snooze',  title: `\u23f1 Snooze ${snoozeMins}m` },
             ],
           }).catch(() => {});
         }).catch(() => {});
@@ -365,5 +346,5 @@ export function useAlarmTimer(alarms = [], { onAlarmFired } = {}) {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [alarms]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { firingAlarm, dismissAlarm, snoozeAlarm, countdowns };
+  return { firingAlarm, dismissAlarm, countdowns };
 }
