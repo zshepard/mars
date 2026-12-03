@@ -31,7 +31,6 @@ const GUEST_ID = 'mars-local-user';
 // Default preferences
 const DEFAULTS = {
   clockFormat:    '12',
-  snoozeDuration: 5,
   heyMars:        true,
   wakePhrase:     'hey mars',   // custom wake phrase (lowercase canonical)
   wakeConfirmTone: true,        // play a soft chime on wake detection
@@ -62,9 +61,6 @@ function mirrorToLocal(key, value) {
       case 'clockFormat':
         localStorage.setItem('mars-clock-24hr', value === '24' ? 'true' : 'false');
         window.dispatchEvent(new CustomEvent('mars:clock-format-changed'));
-        break;
-      case 'snoozeDuration':
-        localStorage.setItem('mars-snooze-duration', String(value));
         break;
       case 'heyMars':
         localStorage.setItem('mars-hey-mars', value ? 'true' : 'false');
